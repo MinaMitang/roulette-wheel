@@ -1,36 +1,46 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Pamasko Wheel
 
-## Getting Started
+A customizable draw wheel for names, numbers, and words. Every entry appears on the wheel. The draw selects randomly from the entries checked in **Menu**, giving each checked entry an equal chance.
 
-First, run the development server:
+## Run locally
 
-```bash
+From this project folder, install the locked dependencies and start the development server. The project was verified with Node.js 22.16 and npm 10.9.
+
+```sh
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open the address Next.js prints in the terminal, usually [localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Use the wheel
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. **Add** names, numbers, or words in the Entries panel. Use **Edit** or **Remove** to manage them.
+2. Open **Menu** and check the entries that can win. New entries start unchecked.
+3. Select **Done**, then **Spin wheel**. The button becomes available once at least one entry is eligible. The pointer stops on the winning entry before the result appears.
 
-## Learn More
+Entries and eligibility selections are saved in the browser's Local Storage for the current site address. **Reset wheel** clears them after confirmation.
 
-To learn more about Next.js, take a look at the following resources:
+## How the code fits together
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The app uses the Next.js App Router, React, and TypeScript. Tailwind CSS and the global stylesheet style the interface. SVG draws the segments, and a CSS transform spins the wheel.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| File | Responsibility |
+| --- | --- |
+| [src/app/page.tsx](src/app/page.tsx) | Renders the app at `/`. |
+| [src/components/roulette-app.tsx](src/components/roulette-app.tsx) | Owns entry state, the spin lifecycle, and the result. |
+| [src/components/entry-editor.tsx](src/components/entry-editor.tsx) | Handles the add, edit, and remove controls. |
+| [src/components/eligibility-menu.tsx](src/components/eligibility-menu.tsx) | Lets you choose which entries can win. |
+| [src/components/wheel.tsx](src/components/wheel.tsx) | Renders the SVG wheel and its rotation. |
+| [src/lib/wheel.ts](src/lib/wheel.ts) | Selects an eligible winner and calculates the stopping angle. |
+| [src/lib/storage.ts](src/lib/storage.ts) | Reads, validates, and saves settings. |
 
-## Deploy on Vercel
+## Check and build
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```sh
+npm run lint
+npm test
+npm run build
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The tests cover eligibility, random selection, pointer alignment, and saved settings. After a successful build, run `npm start` to serve the production build.
