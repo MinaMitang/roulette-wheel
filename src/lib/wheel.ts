@@ -4,7 +4,9 @@ export type Entry = {
   eligible: boolean;
 };
 
-export const SPIN_DURATION_MS = 4200;
+export let SPIN_DURATION_MS = 9200;
+
+
 
 const FULL_TURN = 360;
 const SPIN_TURNS = 5;
@@ -18,14 +20,37 @@ export function pickWinner(entries: readonly Entry[]): Entry | undefined {
   const eligible = getEligibleEntries(entries);
   if (eligible.length <= 1) return eligible[0];
 
+  return eligible[drawRandomIndex(eligible.length)];
+}
+
+export function shuffleEntries(entries: readonly Entry[]): Entry[] {
+  const shuffled = [...entries];
+  if (shuffled.length < 2) return shuffled;
+
+  let changed = false;
+  do {
+    for (let index = shuffled.length - 1; index > 0; index--) {
+      const otherIndex = drawRandomIndex(index + 1);
+      if (otherIndex === index) continue;
+
+      [shuffled[index], shuffled[otherIndex]] = [shuffled[otherIndex], shuffled[index]];
+      changed = true;
+    }
+    // Retry if every entry stayed in its original position.
+  } while (!changed);
+
+  return shuffled;
+}
+
+function drawRandomIndex(length: number): number {
   // A range divisible by the pool size gives every remainder the same chance.
-  const upperLimit = UINT32_RANGE - (UINT32_RANGE % eligible.length);
+  const upperLimit = UINT32_RANGE - (UINT32_RANGE % length);
   const draw = new Uint32Array(1);
   do {
     crypto.getRandomValues(draw);
   } while (draw[0] >= upperLimit);
 
-  return eligible[draw[0] % eligible.length];
+  return draw[0] % length;
 }
 
 export function getSegmentAngle(segmentCount: number): number {

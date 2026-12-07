@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { getEligibleEntries, getSegmentAngle, getTargetRotation, pickWinner } from "../src/lib/wheel.ts";
+import { getEligibleEntries, getSegmentAngle, getTargetRotation, pickWinner, shuffleEntries } from "../src/lib/wheel.ts";
 
 const entries = [
   { id: "1", label: "Maria", eligible: true },
@@ -28,6 +28,23 @@ test("random selection rejects uneven values and keeps duplicate labels distinct
   assert.equal(pickWinner(pool), entries[2]);
   assert.equal(draw.mock.callCount(), 2);
   assert.equal(pickWinner(pool), entries[0]);
+});
+
+test("shuffling changes the order while keeping each entry and its eligibility", (context) => {
+  const first = { id: "1", label: "Maria", eligible: true };
+  const second = { id: "2", label: "Maria", eligible: false };
+  const third = { id: "3", label: "Jose", eligible: true };
+  const original = Object.freeze([first, second, third]);
+  const draws = [2, 1, 0, 1];
+  context.mock.method(crypto, "getRandomValues", (values) => {
+    assert.ok(draws.length > 0, "expected the unchanged order to be retried once");
+    values[0] = draws.shift();
+    return values;
+  });
+
+  assert.deepEqual(shuffleEntries(original), [third, second, first]);
+  assert.deepEqual(shuffleEntries([first]), [first]);
+  assert.deepEqual(shuffleEntries([]), []);
 });
 
 test("the selected segment center lands at 12 o'clock across consecutive spins", () => {

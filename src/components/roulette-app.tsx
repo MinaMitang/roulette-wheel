@@ -14,6 +14,7 @@ import {
   getEligibleEntries,
   getTargetRotation,
   pickWinner,
+  shuffleEntries,
   SPIN_DURATION_MS,
 } from "@/lib/wheel";
 
@@ -86,6 +87,12 @@ export function RouletteApp() {
     updateSettings({
       entries: entries.map((entry) => (entry.id === id ? { ...entry, eligible } : entry)),
     });
+  }
+
+  function shuffleWheel() {
+    if (!ready || activeSpin.current || entries.length < 2) return;
+
+    updateSettings({ entries: shuffleEntries(entries) });
   }
 
   function finishSpin() {
@@ -176,6 +183,14 @@ export function RouletteApp() {
               <span className="wheel-stage__count">
                 {entries.length} {entries.length === 1 ? "entry" : "entries"}
               </span>
+              <button
+                type="button"
+                className="button button--secondary"
+                onClick={shuffleWheel}
+                disabled={controlsDisabled || entries.length < 2}
+              >
+                Shuffle
+              </button>
             </div>
 
             <Wheel

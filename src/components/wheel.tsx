@@ -33,9 +33,10 @@ type WheelProps = {
 
 function wheelPoint(angle: number, radius: number) {
   const radians = (angle * Math.PI) / 180;
+  // Keep the rendered SVG coordinates consistent across JavaScript engines.
   return {
-    x: CENTER + Math.sin(radians) * radius,
-    y: CENTER - Math.cos(radians) * radius,
+    x: (CENTER + Math.sin(radians) * radius).toFixed(6),
+    y: (CENTER - Math.cos(radians) * radius).toFixed(6),
   };
 }
 
