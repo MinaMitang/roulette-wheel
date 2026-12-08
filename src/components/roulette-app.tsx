@@ -32,6 +32,7 @@ export function RouletteApp() {
   const [editorKey, setEditorKey] = useState(0);
   const activeSpin = useRef<ActiveSpin | null>(null);
   const [winner, setWinner] = useState<string | null>(null);
+  const winnerAudio = useRef<HTMLAudioElement>(null);
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
@@ -99,6 +100,17 @@ export function RouletteApp() {
     updateSettings({ entries: shuffleEntries(entries) });
   }
 
+  function showWinner(label: string) {
+    setWinnerLabel(label);
+    setWinner(label);
+
+    const audio = winnerAudio.current;
+    if (audio) {
+      audio.currentTime = 0;
+      void audio.play().catch(() => undefined);
+    }
+  }
+
   function finishSpin() {
     const spin = activeSpin.current;
     if (!spin) return;
@@ -106,8 +118,7 @@ export function RouletteApp() {
     window.clearTimeout(spin.timer);
     activeSpin.current = null;
     setSpinning(false);
-    setWinnerLabel(spin.winnerLabel);
-    setWinner(spin.winnerLabel);
+    showWinner(spin.winnerLabel);
   }
 
   function spinWheel() {
@@ -121,8 +132,7 @@ export function RouletteApp() {
     setRotation(nextRotation);
 
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setWinnerLabel(winner.label);
-      setWinner(winner.label);
+      showWinner(winner.label);
       return;
     }
 
@@ -246,6 +256,7 @@ export function RouletteApp() {
             </div>
           </aside>
         </div>
+        <audio ref={winnerAudio} src="/WinningSound.mp3" preload="auto" />
         <WinnerModal
           winner={winner}
           onClose={() => setWinner(null)}
