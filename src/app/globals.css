@@ -105,8 +105,78 @@ button {
   background: #ffe0a3;
 }
 
-.app-header :focus-visible {
+.app-header__actions > :focus-visible {
   outline-color: #ffe3a0;
+}
+
+.spin-mode {
+  display: inline-flex;
+  min-height: 2.8rem;
+  align-items: center;
+  justify-content: center;
+  column-gap: 0.6rem;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid #dcac726e;
+  border-radius: 999px;
+  background: #511226;
+  color: #fff1d2;
+  text-align: left;
+  line-height: 1.1;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.spin-mode:not(:disabled):hover {
+  border-color: #ffd88c;
+  background: #721b34;
+}
+
+.spin-mode:disabled {
+  cursor: default;
+  opacity: 0.62;
+}
+
+.spin-mode__track {
+  position: relative;
+  grid-area: track;
+  width: 2.15rem;
+  height: 1.25rem;
+  border: 1px solid #fff1d278;
+  border-radius: 999px;
+  background: #742f44;
+}
+
+.spin-mode__track::after {
+  position: absolute;
+  inset-block-start: 0.125rem;
+  inset-inline-start: 0.125rem;
+  width: 0.875rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fff7e7;
+  content: "";
+  transition: transform 160ms ease;
+}
+
+.spin-mode[aria-checked="true"] .spin-mode__track {
+  border-color: #b9ccfc;
+  background: #5675e0;
+}
+
+.spin-mode[aria-checked="true"] .spin-mode__track::after {
+  transform: translateX(0.9rem);
+}
+
+.spin-mode__label {
+  grid-area: label;
+  font-size: 0.84rem;
+  font-weight: 850;
+}
+
+.spin-mode__state {
+  grid-area: state;
+  margin-top: 0.12rem;
+  font-size: 0.77rem;
+  white-space: nowrap;
 }
 
 .workspace {
@@ -555,6 +625,207 @@ button {
   background: #f3d499;
 }
 
+.winner-card {
+  background: #202020;
+  color: #fff;
+}
+
+.winner-card__heading {
+  background: #f8dd76;
+  color: #181715;
+}
+
+[data-theme="standard"] {
+  --background: #f5f3ed;
+  --paper: #fffdf8;
+  --foreground: #192344;
+  --muted: #555e76;
+  --border: #d7d9e2;
+  --green: #304fc1;
+  --wine: #1b2a55;
+  --red: #304fc1;
+  --gold: #ffcf53;
+  min-height: 100vh;
+  background: var(--background);
+  color: var(--foreground);
+  accent-color: var(--green);
+}
+
+[data-theme="standard"] ::selection {
+  background: #d5defe;
+  color: #172044;
+}
+
+[data-theme="standard"] :focus-visible {
+  outline-color: #304fc1;
+}
+
+[data-theme="standard"] .app-header {
+  border-color: #5e78da;
+  background: #172041;
+  color: #f8f9ff;
+}
+
+[data-theme="standard"] .brand-mark {
+  border: 2px solid #f3f5ff;
+  border-radius: 50%;
+  background: conic-gradient(#ffce58 0% 25%, #6ed3ca 25% 50%, #8da5ff 50% 75%, #fb9687 75%);
+  clip-path: none;
+}
+
+[data-theme="standard"] .brand-mark::after {
+  inset: 32%;
+  border-radius: 50%;
+  background: #172041;
+}
+
+[data-theme="standard"] .storage-status {
+  color: #dae2ff;
+}
+
+[data-theme="standard"] .app-header__actions > .button--secondary {
+  border-color: #8da0dc;
+  background: #e7edff;
+  color: #192754;
+}
+
+[data-theme="standard"] .app-header__actions > .button--secondary:not(:disabled):hover {
+  background: #d5e1ff;
+}
+
+[data-theme="standard"] .spin-mode {
+  border-color: #8295cf;
+  background: #263565;
+  color: #f0f4ff;
+}
+
+[data-theme="standard"] .spin-mode:not(:disabled):hover {
+  border-color: #b9ccfc;
+  background: #32457f;
+}
+
+[data-theme="standard"] .app-header__actions > :focus-visible {
+  outline-color: #c3d1ff;
+}
+
+[data-theme="standard"] .workspace-heading {
+  min-height: auto;
+  padding: clamp(0.35rem, 1vw, 0.75rem) 0 clamp(0.75rem, 2vw, 1.2rem);
+  margin-bottom: 0.85rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+[data-theme="standard"] .workspace-heading__copy {
+  max-width: 100%;
+}
+
+[data-theme="standard"] .workspace-heading h1 {
+  font-size: clamp(2.5rem, 6vw, 4.35rem);
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+[data-theme="standard"] .workspace-heading p {
+  margin-top: 0.45rem;
+}
+
+[data-theme="standard"] .panel {
+  border-radius: 1rem;
+  box-shadow: none;
+}
+
+[data-theme="standard"] :is(.text-input, .eligibility-option, .entry-row) {
+  border-color: var(--border);
+  background: #fffefa;
+}
+
+[data-theme="standard"] .text-input {
+  border-color: #818dab;
+}
+
+[data-theme="standard"] .text-input::placeholder {
+  color: var(--muted);
+}
+
+[data-theme="standard"] .eligibility-dialog::backdrop {
+  background: #131a3c80;
+}
+
+[data-theme="standard"] :is(.entry-empty, .button--secondary),
+[data-theme="standard"] .workspace-reset .button {
+  border-color: #c8d2ec;
+  background: #eef2fb;
+  color: #263860;
+}
+
+[data-theme="standard"] .entry-count {
+  background: #e5ecff;
+  color: #263860;
+}
+
+[data-theme="standard"] .button--quiet {
+  color: #30458a;
+}
+
+[data-theme="standard"] :is(.button--quiet, .button--secondary):not(:disabled):hover {
+  background: #e0e8fb;
+}
+
+[data-theme="standard"] .wheel-stage {
+  border: 0;
+  border-radius: 1rem;
+  background: radial-gradient(ellipse at 50% 43%, #304574, #1e2b53 59%, #172041);
+  box-shadow: none;
+  color: #f8f9ff;
+}
+
+[data-theme="standard"] .wheel-stage::before {
+  inset: 0.45rem;
+  border-color: #aebfff49;
+  border-radius: 0.7rem;
+}
+
+[data-theme="standard"] .wheel-visual {
+  filter: drop-shadow(0 0.65rem 0.8rem #1015308a);
+}
+
+[data-theme="standard"] .wheel-stage__footer {
+  border-color: #7c90c871;
+  background: #141e3c;
+}
+
+[data-theme="standard"] :is(.wheel-stage__count, .wheel-feedback__hint, .wheel-feedback__label) {
+  color: #e2e9ff;
+}
+
+[data-theme="standard"] .button--spin {
+  background: var(--gold);
+  color: #1e2340;
+}
+
+[data-theme="standard"] .button--spin:not(:disabled):hover {
+  background: #ffe189;
+}
+
+[data-theme="standard"] .wheel-stage :focus-visible {
+  outline-color: #d1dcff;
+}
+
+[data-theme="standard"] .winner-card {
+  background: #172041;
+}
+
+[data-theme="standard"] .winner-card__heading {
+  background: var(--gold);
+  color: #1e2340;
+}
+
+[data-theme="standard"] .winner-card :focus-visible {
+  outline-color: #d1dcff;
+}
+
 @media (max-width: 52rem) {
   .workspace-grid {
     grid-template-columns: minmax(0, 1fr);
@@ -591,7 +862,17 @@ button {
   }
 
   .app-header__inner {
-    min-height: 3.65rem;
+    display: grid;
+    gap: 0.55rem;
+    padding-block: 0.6rem;
+  }
+
+  .app-header__actions {
+    justify-content: space-between;
+  }
+
+  .spin-mode {
+    grid-template-columns: auto 6.5rem;
   }
 
   .brand {
@@ -607,7 +888,7 @@ button {
   }
 }
 
-@media (max-width: 29rem) {
+@media (max-width: 42rem) {
   .storage-status {
     display: none;
   }
@@ -615,7 +896,9 @@ button {
 
 @media (prefers-reduced-motion: reduce) {
   .wheel-rotor,
-  .button {
+  .button,
+  .spin-mode,
+  .spin-mode__track::after {
     transition-duration: 0ms;
   }
 }

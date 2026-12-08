@@ -1,6 +1,6 @@
 # Pamasko Wheel
 
-A customizable draw wheel for names, numbers, and words. Every entry appears on the wheel. The draw selects randomly from the entries checked in **Menu**, giving each checked entry an equal chance.
+A customizable draw wheel for names, numbers, and words. **Fair Spin** starts on with a year-round theme and gives every entry an equal chance. Switch it off for the Pamasko theme and a draw from the entries selected in **Menu**.
 
 ## Run locally
 
@@ -16,10 +16,10 @@ Open the address Next.js prints in the terminal, usually [localhost:3000](http:/
 ## Use the wheel
 
 1. **Add** names, numbers, or words in the Entries panel. Use **Edit** or **Remove** to manage them.
-2. Open **Menu** and check the entries that can win. New entries start unchecked.
-3. Select **Done**, then **Spin wheel**. The button becomes available once at least one entry is eligible. The pointer stops on the winning entry before the result appears.
+2. Keep **Fair Spin** on to include every entry. For a selected-entry draw, turn **Fair Spin** off, open **Menu**, and check the entries that can win. New entries start unchecked in **Menu**.
+3. Select **Spin wheel**. At least one entry must be in the active draw pool. The pointer stops on the winning entry before the result appears.
 
-Entries and eligibility selections are saved in the browser's Local Storage for the current site address. **Reset wheel** clears them after confirmation.
+Entries and eligibility selections are saved in the browser's Local Storage for the current site address. Switching modes keeps those selections. **Reset wheel** clears them after confirmation.
 
 ## How the code fits together
 

@@ -17,6 +17,20 @@ test("only eligible entries can win", () => {
   assert.equal(pickWinner([entries[0], entries[1]]), entries[0]);
 });
 
+test("Fair Spin can draw every entry while keeping eligibility selections", (context) => {
+  const unchecked = [entries[1], { id: "4", label: "Ana", eligible: false }];
+  const draws = [0, 1];
+  context.mock.method(crypto, "getRandomValues", (values) => {
+    values[0] = draws.shift();
+    return values;
+  });
+
+  assert.equal(pickWinner(unchecked, true), unchecked[0]);
+  assert.equal(pickWinner(unchecked, true), unchecked[1]);
+  assert.equal(pickWinner(unchecked, false), undefined);
+  assert.equal(pickWinner([], true), undefined);
+});
+
 test("random selection rejects uneven values and keeps duplicate labels distinct", (context) => {
   const pool = [...entries, { id: "4", label: "Ana", eligible: true }];
   const draws = [2 ** 32 - 1, 1, 0];

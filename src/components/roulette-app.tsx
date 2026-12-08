@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { EligibilityMenu } from "@/components/eligibility-menu";
 import { EntryEditor } from "@/components/entry-editor";
 import { Wheel } from "@/components/wheel";
@@ -26,6 +26,7 @@ type ActiveSpin = { winnerLabel: string; timer: number };
 export function RouletteApp() {
   const [settings, setSettings] = useState<WheelSettings | null>(null);
   const [storageAvailable, setStorageAvailable] = useState(true);
+  const [fairSpin, setFairSpin] = useState(true);
   const [rotation, setRotation] = useState(0);
   const [spinning, setSpinning] = useState(false);
   const [winnerLabel, setWinnerLabel] = useState<string | null>(null);
@@ -33,6 +34,7 @@ export function RouletteApp() {
   const activeSpin = useRef<ActiveSpin | null>(null);
   const [winner, setWinner] = useState<string | null>(null);
   const winnerAudio = useRef<HTMLAudioElement>(null);
+  const spinModeStateId = useId();
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
@@ -45,6 +47,10 @@ export function RouletteApp() {
   }, []);
 
   useEffect(() => {
+    document.title = fairSpin ? "Spin the Wheel" : "Ninong/Ninang Roulette Wheel";
+  }, [fairSpin]);
+
+  useEffect(() => {
     return () => {
       if (activeSpin.current) {
         window.clearTimeout(activeSpin.current.timer);
@@ -54,9 +60,17 @@ export function RouletteApp() {
   }, []);
 
   const { entries } = settings ?? DEFAULT_SETTINGS;
-  const hasEligibleEntries = getEligibleEntries(entries).length > 0;
+  const hasSpinEntries = (fairSpin ? entries : getEligibleEntries(entries)).length > 0;
   const ready = settings !== null;
   const controlsDisabled = !ready || spinning;
+  const theme = fairSpin ? "standard" : "pamasko";
+
+  function toggleFairSpin() {
+    if (!ready || activeSpin.current) return;
+
+    setFairSpin((current) => !current);
+    setWinnerLabel(null);
+  }
 
   function updateSettings(nextSettings: WheelSettings) {
     if (!ready || activeSpin.current) return;
@@ -124,7 +138,7 @@ export function RouletteApp() {
   function spinWheel() {
     if (!ready || activeSpin.current) return;
 
-    const winner = pickWinner(entries);
+    const winner = pickWinner(entries, fairSpin);
     if (!winner) return;
 
     const winningIndex = entries.findIndex((entry) => entry.id === winner.id);
@@ -157,23 +171,39 @@ export function RouletteApp() {
   else if (spinning) feedback = "Spinning…";
   else if (winnerLabel !== null) feedback = winnerLabel;
   else if (entries.length === 0) feedback = "Add an entry to start";
-  else if (!hasEligibleEntries) feedback = "Choose eligible entries in Menu";
+  else if (!hasSpinEntries) feedback = "Choose eligible entries in Menu";
 
   return (
-    <>
+    <div className="roulette-app" data-theme={theme}>
       <header className="app-header">
         <div className="shell app-header__inner">
           <div className="brand">
             <span className="brand-mark" aria-hidden="true" />
-            <span>Ninong &amp; Ninang</span>
+            <span>{fairSpin ? "Wheel Draw" : "Ninong & Ninang"}</span>
           </div>
           <div className="app-header__actions">
             <span className="storage-status">
               {ready && storageAvailable ? "Saved on this device" : ready ? "Session only" : "Loading"}
             </span>
+            <button
+              type="button"
+              role="switch"
+              className="spin-mode"
+              aria-label="Fair Spin"
+              aria-checked={fairSpin}
+              aria-describedby={spinModeStateId}
+              disabled={controlsDisabled}
+              onClick={toggleFairSpin}
+            >
+              <span className="spin-mode__track" aria-hidden="true" />
+              <span className="sr-only" id={spinModeStateId}>
+                {fairSpin ? "All entries" : "Selected entries"}
+              </span>
+            </button>
             <EligibilityMenu
               entries={entries}
               disabled={controlsDisabled}
+              fairSpin={fairSpin}
               onEligibilityChange={changeEligibility}
             />
           </div>
@@ -183,14 +213,16 @@ export function RouletteApp() {
       <main className="shell workspace">
         <div className="workspace-heading">
           <div className="workspace-heading__copy">
-            <h1>Pamasko Wheel</h1>
-            <p>Manalo ng Pamasko Galing Kay Ninong at Ninang.</p>
+            <h1>{fairSpin ? "Spin the Wheel" : "Pamasko Wheel"}</h1>
+            {!fairSpin && <p>Manalo ng Pamasko Galing Kay Ninong at Ninang.</p>}
           </div>
-          <div className="parol-garland" aria-hidden="true">
-            <span className="parol parol--green"><span className="parol__star" /></span>
-            <span className="parol parol--red"><span className="parol__star" /></span>
-            <span className="parol parol--gold"><span className="parol__star" /></span>
-          </div>
+          {!fairSpin && (
+            <div className="parol-garland" aria-hidden="true">
+              <span className="parol parol--green"><span className="parol__star" /></span>
+              <span className="parol parol--red"><span className="parol__star" /></span>
+              <span className="parol parol--gold"><span className="parol__star" /></span>
+            </div>
+          )}
         </div>
 
         <div className="workspace-grid">
@@ -213,6 +245,7 @@ export function RouletteApp() {
               entries={entries}
               rotation={rotation}
               spinning={spinning}
+              theme={theme}
               onSpinEnd={finishSpin}
             />
 
@@ -227,7 +260,7 @@ export function RouletteApp() {
                 type="button"
                 className="button button--spin"
                 onClick={spinWheel}
-                disabled={controlsDisabled || !hasEligibleEntries}
+                disabled={controlsDisabled || !hasSpinEntries}
               >
                 Spin wheel
               </button>
@@ -262,6 +295,6 @@ export function RouletteApp() {
           onClose={() => setWinner(null)}
         />
       </main>
-    </>
+    </div>
   );
 }

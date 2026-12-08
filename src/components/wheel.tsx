@@ -10,7 +10,7 @@ const CENTER = 240;
 const SEGMENT_RADIUS = 211;
 const LABEL_RADIUS = 137;
 
-const PALETTE = [
+const PAMASKO_SEGMENTS = [
   { fill: "#ad223f", text: "#fff5e3" },
   { fill: "#ffc66b", text: "#301b16" },
   { fill: "#176648", text: "#fff5e3" },
@@ -19,6 +19,52 @@ const PALETTE = [
   { fill: "#30695f", text: "#fff5e3" },
 ];
 
+const STANDARD_SEGMENTS = [
+  { fill: "#304fc1", text: "#fffdf8" },
+  { fill: "#ffcf53", text: "#192344" },
+  { fill: "#176b70", text: "#fffdf8" },
+  { fill: "#f58b79", text: "#192344" },
+  { fill: "#5946ab", text: "#fffdf8" },
+  { fill: "#82d6be", text: "#192344" },
+];
+
+const APPEARANCES = {
+  pamasko: {
+    segments: PAMASKO_SEGMENTS,
+    emptySegments: ["#1b593e", "#79233a"],
+    rimInner: "#401522",
+    rimOuter: "#260d16",
+    rimEdge: "#ffc66b",
+    rimLine: "#f5b76f",
+    rimDot: "#ecaa60",
+    rimDotAccent: "#ffe3a1",
+    emptyDivider: "#efb16a",
+    segmentDivider: "#743b2f",
+    segmentEdge: "#f3bc72",
+    labelWeight: 700,
+    pointerFrame: "#320f1a",
+    pointerFill: "#ffc66b",
+    pointerEdge: "#fff1c7",
+  },
+  standard: {
+    segments: STANDARD_SEGMENTS,
+    emptySegments: STANDARD_SEGMENTS.map(({ fill }) => fill),
+    rimInner: "#293e6a",
+    rimOuter: "#151f3f",
+    rimEdge: "#dce5ff",
+    rimLine: "#a4b6e3",
+    rimDot: "#8199c9",
+    rimDotAccent: "#eff3ff",
+    emptyDivider: "#eff3ff",
+    segmentDivider: "#192344",
+    segmentEdge: "#cfdcff",
+    labelWeight: 800,
+    pointerFrame: "#141e3c",
+    pointerFill: "#ffcf53",
+    pointerEdge: "#fff3d4",
+  },
+};
+
 const PAROL_PANELS = [
   "#fff1b6", "#ffcf70", "#ffaf51", "#ffe3a1", "#ffd477",
   "#f89c4d", "#ffe3a1", "#ffc66b", "#ffb45b", "#ffe599",
@@ -26,6 +72,7 @@ const PAROL_PANELS = [
 
 type WheelProps = {
   entries: readonly Pick<Entry, "id" | "label">[];
+  theme: keyof typeof APPEARANCES;
   rotation: number;
   spinning: boolean;
   onSpinEnd: () => void;
@@ -51,10 +98,10 @@ function segmentPath(start: number, sweep: number) {
   return `M ${CENTER} ${CENTER} L ${first.x} ${first.y} A ${SEGMENT_RADIUS} ${SEGMENT_RADIUS} 0 ${largeArc} 1 ${last.x} ${last.y} Z`;
 }
 
-function segmentColors(index: number, count: number) {
-  const paletteIndex = index % PALETTE.length;
+function segmentColors(palette: readonly { fill: string; text: string }[], index: number, count: number) {
+  const paletteIndex = index % palette.length;
   const touchesFirstSegment = index > 0 && index === count - 1;
-  return PALETTE[touchesFirstSegment && paletteIndex === 0 ? 1 : paletteIndex];
+  return palette[touchesFirstSegment && paletteIndex === 0 ? 1 : paletteIndex];
 }
 
 function ParolHub() {
@@ -93,7 +140,19 @@ function ParolHub() {
   );
 }
 
-export function Wheel({ entries, rotation, spinning, onSpinEnd }: WheelProps) {
+function StandardHub() {
+  return (
+    <g aria-hidden="true">
+      <circle cx={CENTER} cy={CENTER} r="46" fill="#141e3c" stroke="#dce5ff" strokeWidth="3" />
+      <circle cx={CENTER} cy={CENTER} r="37" fill="#fffdf8" />
+      <circle cx={CENTER} cy={CENTER} r="24" fill="none" stroke="#ccd6ed" strokeWidth="2" />
+      <circle cx={CENTER} cy={CENTER} r="12" fill="#304fc1" />
+    </g>
+  );
+}
+
+export function Wheel({ entries, theme, rotation, spinning, onSpinEnd }: WheelProps) {
+  const appearance = APPEARANCES[theme];
   const rimId = useId();
   const sweep = entries.length ? getSegmentAngle(entries.length) : 30;
   const fontSize = Math.max(5, Math.min(18, sweep * 1.3));
@@ -118,12 +177,12 @@ export function Wheel({ entries, rotation, spinning, onSpinEnd }: WheelProps) {
       >
         <defs>
           <radialGradient id={rimId}>
-            <stop offset="88%" stopColor="#401522" />
-            <stop offset="100%" stopColor="#260d16" />
+            <stop offset="88%" stopColor={appearance.rimInner} />
+            <stop offset="100%" stopColor={appearance.rimOuter} />
           </radialGradient>
         </defs>
-        <circle cx={CENTER} cy={CENTER} r="228" fill={`url(#${rimId})`} stroke="#ffc66b" strokeWidth="4" />
-        <circle cx={CENTER} cy={CENTER} r="223" fill="none" stroke="#f5b76f" strokeOpacity=".45" />
+        <circle cx={CENTER} cy={CENTER} r="228" fill={`url(#${rimId})`} stroke={appearance.rimEdge} strokeWidth="4" />
+        <circle cx={CENTER} cy={CENTER} r="223" fill="none" stroke={appearance.rimLine} strokeOpacity=".45" />
         {Array.from({ length: 36 }, (_, index) => {
           const point = wheelPoint(index * 10, 219);
           return (
@@ -132,7 +191,7 @@ export function Wheel({ entries, rotation, spinning, onSpinEnd }: WheelProps) {
               cx={point.x}
               cy={point.y}
               r={index % 3 ? 1.1 : 2}
-              fill={index % 3 ? "#ecaa60" : "#ffe3a1"}
+              fill={index % 3 ? appearance.rimDot : appearance.rimDotAccent}
             />
           );
         })}
@@ -141,8 +200,8 @@ export function Wheel({ entries, rotation, spinning, onSpinEnd }: WheelProps) {
           <path
             key={index}
             d={segmentPath(index * sweep, sweep)}
-            fill={index % 2 === 0 ? "#1b593e" : "#79233a"}
-            stroke="#efb16a"
+            fill={appearance.emptySegments[index % appearance.emptySegments.length]}
+            stroke={appearance.emptyDivider}
             strokeOpacity=".42"
           />
         ))}
@@ -150,7 +209,7 @@ export function Wheel({ entries, rotation, spinning, onSpinEnd }: WheelProps) {
         {entries.map((entry, index) => {
           const start = index * sweep;
           const angle = start + sweep / 2;
-          const { fill, text } = segmentColors(index, entries.length);
+          const { fill, text } = segmentColors(appearance.segments, index, entries.length);
           const characters = Array.from(entry.label);
           const caption = characters.length > 17 ? `${characters.slice(0, 16).join("")}…` : entry.label;
           const flip = angle > 180 ? 180 : 0;
@@ -164,7 +223,7 @@ export function Wheel({ entries, rotation, spinning, onSpinEnd }: WheelProps) {
                 <path
                   d={segmentPath(start, sweep)}
                   fill={fill}
-                  stroke="#743b2f"
+                  stroke={appearance.segmentDivider}
                   strokeOpacity=".55"
                   strokeWidth=".7"
                 />
@@ -174,7 +233,7 @@ export function Wheel({ entries, rotation, spinning, onSpinEnd }: WheelProps) {
                 textAnchor="middle"
                 dominantBaseline="central"
                 fontSize={fontSize}
-                fontWeight="700"
+                fontWeight={appearance.labelWeight}
                 fill={text}
                 textLength={characters.length * fontSize * 0.75 > 121 ? 121 : undefined}
                 lengthAdjust="spacingAndGlyphs"
@@ -185,13 +244,13 @@ export function Wheel({ entries, rotation, spinning, onSpinEnd }: WheelProps) {
           );
         })}
 
-        <circle cx={CENTER} cy={CENTER} r={SEGMENT_RADIUS} fill="none" stroke="#f3bc72" strokeOpacity=".8" />
-        <ParolHub />
+        <circle cx={CENTER} cy={CENTER} r={SEGMENT_RADIUS} fill="none" stroke={appearance.segmentEdge} strokeOpacity=".8" />
+        {theme === "pamasko" ? <ParolHub /> : <StandardHub />}
       </svg>
 
       <svg className="wheel-pointer" viewBox="0 0 480 480" aria-hidden="true">
-        <path d="M220 6 H260 L240 54 Z" fill="#320f1a" stroke="#320f1a" strokeWidth="6" strokeLinejoin="round" />
-        <path d="M222 6 H258 L240 49 Z" fill="#ffc66b" stroke="#fff1c7" strokeWidth="2" strokeLinejoin="round" />
+        <path d="M220 6 H260 L240 54 Z" fill={appearance.pointerFrame} stroke={appearance.pointerFrame} strokeWidth="6" strokeLinejoin="round" />
+        <path d="M222 6 H258 L240 49 Z" fill={appearance.pointerFill} stroke={appearance.pointerEdge} strokeWidth="2" strokeLinejoin="round" />
       </svg>
     </div>
   );

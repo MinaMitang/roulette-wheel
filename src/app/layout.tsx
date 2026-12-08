@@ -17,8 +17,8 @@ const holidayBody = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Ninong/Ninang Roulette Wheel",
-  description: "A Pamasko wheel for drawing names, numbers, or words from eligible entries.",
+  title: "Spin the Wheel",
+  description: "A customizable draw wheel for names, numbers, and words.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

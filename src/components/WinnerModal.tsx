@@ -19,19 +19,19 @@ export default function WinnerModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="winner-title"
-        className="w-full max-w-xl overflow-hidden rounded-lg bg-[#202020] shadow-xl"
+        className="winner-card w-full max-w-xl overflow-hidden rounded-lg shadow-xl"
       >
 
         {/* Modal Header */}
         <div
           id="winner-title"
-          className="bg-[#F8DD76] p-5 text-xl font-semibold text-black"
+          className="winner-card__heading p-5 text-xl font-semibold"
         >
           We have a winner!
         </div>
 
         {/* Modal Body */}
-        <div className="p-8 text-center text-5xl text-white">
+        <div className="wrap-anywhere p-8 text-center text-3xl sm:text-5xl">
           {winner}
         </div>
 

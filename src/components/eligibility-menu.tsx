@@ -4,12 +4,14 @@ import type { Entry } from "@/lib/wheel";
 type EligibilityMenuProps = {
   entries: readonly Entry[];
   disabled: boolean;
+  fairSpin: boolean;
   onEligibilityChange: (id: string, eligible: boolean) => void;
 };
 
 export function EligibilityMenu({
   entries,
   disabled,
+  fairSpin,
   onEligibilityChange,
 }: EligibilityMenuProps) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -38,7 +40,9 @@ export function EligibilityMenu({
         <div>
           <h2 id={titleId}>Eligible entries</h2>
           <p id={descriptionId}>
-            Check the entries that can win. Each checked entry has an equal chance.
+            {fairSpin
+              ? "Every entry can win in Fair Spin. Your selections apply when Fair Spin is off."
+              : "Check the entries that can win. Each checked entry has an equal chance."}
           </p>
         </div>
 

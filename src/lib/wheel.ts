@@ -4,9 +4,7 @@ export type Entry = {
   eligible: boolean;
 };
 
-export let SPIN_DURATION_MS = 9200;
-
-
+export const SPIN_DURATION_MS = 9200;
 
 const FULL_TURN = 360;
 const SPIN_TURNS = 5;
@@ -16,11 +14,11 @@ export function getEligibleEntries(entries: readonly Entry[]): Entry[] {
   return entries.filter((entry) => entry.eligible);
 }
 
-export function pickWinner(entries: readonly Entry[]): Entry | undefined {
-  const eligible = getEligibleEntries(entries);
-  if (eligible.length <= 1) return eligible[0];
+export function pickWinner(entries: readonly Entry[], includeAll = false): Entry | undefined {
+  const pool = includeAll ? entries : getEligibleEntries(entries);
+  if (pool.length <= 1) return pool[0];
 
-  return eligible[drawRandomIndex(eligible.length)];
+  return pool[drawRandomIndex(pool.length)];
 }
 
 export function shuffleEntries(entries: readonly Entry[]): Entry[] {
