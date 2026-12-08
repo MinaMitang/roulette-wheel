@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { EligibilityMenu } from "@/components/eligibility-menu";
 import { EntryEditor } from "@/components/entry-editor";
 import { Wheel } from "@/components/wheel";
+import WinnerModal from "@/components/WinnerModal";
 import {
   DEFAULT_SETTINGS,
   loadWheelSettings,
@@ -18,6 +19,8 @@ import {
   SPIN_DURATION_MS,
 } from "@/lib/wheel";
 
+
+
 type ActiveSpin = { winnerLabel: string; timer: number };
 
 export function RouletteApp() {
@@ -28,6 +31,7 @@ export function RouletteApp() {
   const [winnerLabel, setWinnerLabel] = useState<string | null>(null);
   const [editorKey, setEditorKey] = useState(0);
   const activeSpin = useRef<ActiveSpin | null>(null);
+  const [winner, setWinner] = useState<string | null>(null);
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
@@ -103,6 +107,7 @@ export function RouletteApp() {
     activeSpin.current = null;
     setSpinning(false);
     setWinnerLabel(spin.winnerLabel);
+    setWinner(spin.winnerLabel);
   }
 
   function spinWheel() {
@@ -117,6 +122,7 @@ export function RouletteApp() {
 
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setWinnerLabel(winner.label);
+      setWinner(winner.label);
       return;
     }
 
@@ -240,6 +246,10 @@ export function RouletteApp() {
             </div>
           </aside>
         </div>
+        <WinnerModal
+          winner={winner}
+          onClose={() => setWinner(null)}
+        />
       </main>
     </>
   );
